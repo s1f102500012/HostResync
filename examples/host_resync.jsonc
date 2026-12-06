@@ -1,0 +1,9 @@
+{
+  "RoomSync": true,
+  "CatchUp": true,
+  "Reload": true,
+  "Notices": true,
+  "CatchUpTimeScale": 8,
+  "CatchUpsPerCombat": 2,
+  "ReloadsPerRun": 5
+}

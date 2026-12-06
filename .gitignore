@@ -1,0 +1,12 @@
+.DS_Store
+bin/
+obj/
+.build/
+dist/
+releases/
+*.log
+*.user
+.vs/
+.idea/
+.vscode/
+refs/

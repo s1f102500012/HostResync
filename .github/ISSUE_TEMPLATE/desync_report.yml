@@ -1,0 +1,69 @@
+name: 联机不同步 / 恢复异常报告
+description: 反馈联机对局中出现的数据不同步、追帧失败或不断线回档异常
+title: "[Desync] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢提交反馈！请尽量提供 **房主** 与 **出问题客机** 双方日志中以 `[HostResync]` 开头的片段，以便快速定位根因。
+
+  - type: input
+    id: versions
+    attributes:
+      label: 游戏与模组版本
+      description: 确认房间内所有玩家使用的版本号是否一致
+      placeholder: "STS2 0.114.0 / HostResync 0.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: players
+    attributes:
+      label: 联机人数
+      options:
+        - 2 人
+        - 3 人
+        - 4 人
+        - 5 人及以上（含扩容模组）
+    validations:
+      required: true
+
+  - type: dropdown
+    id: room_type
+    attributes:
+      label: 触发时的房间类型
+      options:
+        - 常规战斗（小怪 / 精英 / 首领）
+        - 事件直接触发的战斗
+        - 事件房 / 商店 / 休息处 / 宝箱房
+        - 切幕或地图点切换瞬间
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: 同时启用的其他模组
+      description: 列出房间内同时安装的其他模组及版本（若全员仅装本模组，请填「无」）
+      placeholder: "例如：ActSelector 0.1.0, BaseLib ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 现象描述与复现步骤
+      description: 触发了进房校准、单人追帧还是不断线回档？最终结果是什么？
+      placeholder: "1. 进入第 2 幕商店购买了...\n2. 下一场战斗第 3 回合客机出现定格提示...\n3. 约 15 秒后..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志片段（[HostResync]）
+      description: 请粘贴房主与客机游戏日志中 `[HostResync]` 附近的关键记录
+      render: text
+    validations:
+      required: false

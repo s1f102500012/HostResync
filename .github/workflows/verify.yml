@@ -1,0 +1,75 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Repository Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify manifest, metadata parity, links and source hygiene
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import stat
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path(".")
+
+          manifest = json.loads((root / "assets/HostResync.json").read_text(encoding="utf-8"))
+          for key in ("id", "name", "author", "description", "version", "min_game_version", "has_dll"):
+              assert key in manifest and manifest[key] not in ("", None), f"Missing manifest field: {key}"
+
+          csproj = ET.parse(root / "src/HostResync.csproj").getroot()
+          csproj_version = csproj.findtext(".//Version")
+          csproj_target = csproj.findtext(".//HostResyncSts2Target")
+          assert manifest["version"] == csproj_version, (
+              f"Version mismatch: manifest={manifest['version']} csproj={csproj_version}"
+          )
+          assert manifest["min_game_version"] == csproj_target, (
+              f"Target game version mismatch: manifest={manifest['min_game_version']} csproj={csproj_target}"
+          )
+
+          script_path = root / "tools/build_and_deploy.sh"
+          script_text = script_path.read_text(encoding="utf-8")
+          m = re.search(r'^TARGET="([^"]+)"', script_text, re.MULTILINE)
+          assert m and m.group(1) == manifest["min_game_version"], "build_and_deploy.sh TARGET mismatch"
+          assert bool(os.stat(script_path).st_mode & stat.S_IXUSR), "build_and_deploy.sh must be executable"
+
+          example_cfg = json.loads((root / "examples/host_resync.jsonc").read_text(encoding="utf-8"))
+          for key in ("RoomSync", "CatchUp", "Reload", "Notices", "CatchUpTimeScale", "CatchUpsPerCombat", "ReloadsPerRun"):
+              assert key in example_cfg, f"Missing example config key: {key}"
+
+          link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+          for md in list(root.glob("*.md")) + list((root / "docs").glob("*.md")):
+              text = md.read_text(encoding="utf-8")
+              for target in link_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  rel = target.split("#", 1)[0]
+                  if not rel:
+                      continue
+                  resolved = (md.parent / rel).resolve()
+                  assert resolved.exists(), f"Broken link in {md}: {target}"
+
+          cs_files = sorted(root.glob("src/**/*.cs")) + sorted(root.glob("examples/**/*.cs"))
+          assert len(cs_files) > 0
+          for cs in cs_files:
+              text = cs.read_text(encoding="utf-8")
+              for idx, line in enumerate(text.splitlines(), 1):
+                  assert not line.endswith((" ", "\t")), f"Trailing whitespace in {cs}:{idx}"
+                  assert not line.startswith(("<<<<<<<", ">>>>>>>")), f"Conflict marker in {cs}:{idx}"
+
+          print(f"Verified manifest v{manifest['version']} (STS2 {manifest['min_game_version']}), {len(cs_files)} C# files, and all markdown links.")
+          PY

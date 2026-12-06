@@ -1,0 +1,11 @@
+{
+  "id": "HostResync",
+  "name": "联机不同步修复",
+  "author": "Natsuki",
+  "description": "解决联机对局中的数据不同步问题：切房时提前校准队伍状态，战斗中发生分歧时单人后台追帧恢复，无法局部恢复时全员不断线回档续玩。房间内所有玩家均需安装。",
+  "version": "0.1.0",
+  "min_game_version": "0.114.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 接入文档（模组作者）
+    url: https://github.com/s1f102500012/HostResync/blob/main/docs/INTEGRATION.md
+    about: 如何通过 HostResyncContributorAttribute 接入自定义对局状态同步
+  - name: 架构与协议白皮书
+    url: https://github.com/s1f102500012/HostResync/blob/main/docs/ARCHITECTURE.md
+    about: 查阅三级自愈协议时序、门禁管道与原版隔离边界说明

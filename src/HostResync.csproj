@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>HostResync</AssemblyName>
+    <RootNamespace>HostResync</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <HostResyncSts2Target Condition="'$(HostResyncSts2Target)' == ''">0.114.0</HostResyncSts2Target>
+    <GameDataDir Condition="'$(GameDataDir)' == ''">$(STS2_DATA_DIR)</GameDataDir>
+    <GameDataDir Condition="'$(GameDataDir)' == ''">$(MSBuildThisFileDirectory)../refs/$(HostResyncSts2Target)</GameDataDir>
+  </PropertyGroup>
+
+  <Target Name="CheckGameDataDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDataDir)/sts2.dll')"
+           Text="找不到 $(GameDataDir)/sts2.dll。用 -p:GameDataDir=&lt;游戏的 data_sts2_* 目录&gt; 或环境变量 STS2_DATA_DIR 指定。" />
+  </Target>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="TargetGameVersion" Value="$(HostResyncSts2Target)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>$(GameDataDir)/sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>$(GameDataDir)/GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(GameDataDir)/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
